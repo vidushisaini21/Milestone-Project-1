@@ -201,6 +201,10 @@
 
   const updateConvertedBalance = () => {
     const balanceINR = getBalanceValue();
+    if (selectedCurrency === 'INR') {
+      el.convertedBalance.textContent = `${formatINR(balanceINR)} (Base currency: INR)`;
+      return;
+    }
     if (!exchangeRates || !exchangeRates[selectedCurrency]) {
       el.convertedBalance.textContent = `Live ${selectedCurrency} rate unavailable offline`;
       return;
