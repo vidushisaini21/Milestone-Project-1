@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A responsive, accessible Income & Expense Tracker built with semantic HTML5, CSS3, and vanilla ES6+ JavaScript.">
+  <title>PulseBudget — Income &amp; Expense Tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">₹</span>
+        <div>
+          <h1>PulseBudget</h1>
+          <p class="tagline">Track every rupee coming in and going out</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="currency-control">
+          <label for="secondary-currency" class="sr-only">Convert balance to currency</label>
+          <select id="secondary-currency" aria-label="Secondary display currency">
+            <option value="USD">USD ($)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="JPY">JPY (¥)</option>
+            <option value="AUD">AUD (A$)</option>
+          </select>
+        </div>
+
+        <button
+          type="button"
+          id="theme-toggle"
+          class="btn btn-ghost"
+          aria-label="Toggle dark or light mode"
+          aria-pressed="false"
+        >
+          <span class="theme-icon" aria-hidden="true">🌙</span>
+          <span class="theme-label">Dark Mode</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Summary Cards Section -->
+    <section class="summary-section" aria-labelledby="summary-heading">
+      <h2 id="summary-heading" class="sr-only">Financial Summary</h2>
+      <div class="summary-grid">
+        <article class="summary-card card-balance">
+          <div class="card-header">
+            <span class="card-label">Current Balance</span>
+            <span class="card-badge" aria-hidden="true">⚖️</span>
+          </div>
+          <p id="total-balance" class="card-value">₹0.00</p>
+          <p id="converted-balance" class="card-subtext" aria-live="polite">
+            Fetching exchange rate...
+          </p>
+        </article>
+
+        <article class="summary-card card-income">
+          <div class="card-header">
+            <span class="card-label">Total Income</span>
+            <span class="card-badge" aria-hidden="true">↑</span>
+          </div>
+          <p id="total-income" class="card-value text-income">₹0.00</p>
+          <p id="income-count" class="card-subtext">0 entries</p>
+        </article>
+
+        <article class="summary-card card-expense">
+          <div class="card-header">
+            <span class="card-label">Total Expenses</span>
+            <span class="card-badge" aria-hidden="true">↓</span>
+          </div>
+          <p id="total-expenses" class="card-value text-expense">₹0.00</p>
+          <p id="expense-count" class="card-subtext">0 entries</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Main Workspace Grid: Form + Breakdown & Transactions -->
+    <div class="workspace-grid">
+      <!-- Left Column: Add/Edit Transaction Form & Category Summary -->
+      <div class="left-column">
+        <section class="panel form-section" aria-labelledby="form-heading">
+          <div class="panel-header">
+            <h2 id="form-heading">Add Transaction</h2>
+            <button type="button" id="cancel-edit-btn" class="btn btn-sm btn-ghost hidden">
+              Cancel Edit
+            </button>
+          </div>
+
+          <form id="transaction-form" novalidate>
+            <input type="hidden" id="edit-id" value="">
+
+            <div class="form-group">
+              <label for="tx-description">Description</label>
+              <input
+                type="text"
+                id="tx-description"
+                name="description"
+                placeholder="e.g., Freelance Project, Grocery Run"
+                maxlength="80"
+                required
+                aria-describedby="error-description"
+              >
+              <span id="error-description" class="field-error" role="alert"></span>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="tx-amount">Amount (₹)</label>
+                <input
+                  type="number"
+                  id="tx-amount"
+                  name="amount"
+                  placeholder="0.00"
+                  step="0.01"
+                  min="0.01"
+                  required
+                  aria-describedby="error-amount"
+                >
+                <span id="error-amount" class="field-error" role="alert"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="tx-type">Type</label>
+                <select id="tx-type" name="type" required aria-describedby="error-type">
+                  <option value="expense">Expense</option>
+                  <option value="income">Income</option>
+                </select>
+                <span id="error-type" class="field-error" role="alert"></span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="tx-category">Category</label>
+                <select id="tx-category" name="category" required aria-describedby="error-category">
+                  <!-- Populated dynamically based on type, with static fallback -->
+                  <option value="">Select category</option>
+                  <option value="Food & Dining">Food &amp; Dining</option>
+                  <option value="Rent & Housing">Rent &amp; Housing</option>
+                  <option value="Transport">Transport</option>
+                  <option value="Utilities">Utilities</option>
+                  <option value="Entertainment">Entertainment</option>
+                  <option value="Shopping">Shopping</option>
+                  <option value="Education">Education</option>
+                  <option value="Salary">Salary</option>
+                  <option value="Freelance">Freelance</option>
+                  <option value="Allowance">Allowance</option>
+                  <option value="Other">Other</option>
+                </select>
+                <span id="error-category" class="field-error" role="alert"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="tx-date">Date</label>
+                <input
+                  type="date"
+                  id="tx-date"
+                  name="date"
+                  required
+                  aria-describedby="error-date"
+                >
+                <span id="error-date" class="field-error" role="alert"></span>
+              </div>
+            </div>
+
+            <div id="form-feedback" class="form-feedback" role="status" aria-live="polite"></div>
+
+            <button type="submit" id="submit-btn" class="btn btn-primary btn-full">
+              Add Transaction
+            </button>
+          </form>
+        </section>
+
+        <!-- Category-wise Breakdown Section (Stretch Feature) -->
+        <section class="panel breakdown-section" aria-labelledby="breakdown-heading">
+          <div class="panel-header">
+            <h2 id="breakdown-heading">Expense Breakdown</h2>
+            <span id="breakdown-total" class="muted-label">₹0.00</span>
+          </div>
+          <div id="category-breakdown" class="breakdown-list">
+            <p class="empty-hint">Add expense entries to see category proportions.</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Filter Controls & Transaction List -->
+      <section class="panel transactions-section" aria-labelledby="transactions-heading">
+        <div class="panel-header transactions-header">
+          <div>
+            <h2 id="transactions-heading">Transactions</h2>
+            <p id="tx-showing-count" class="muted-label">0 transactions</p>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" id="export-csv-btn" class="btn btn-sm btn-outline">
+              Export CSV
+            </button>
+            <button type="button" id="clear-all-btn" class="btn btn-sm btn-danger-outline">
+              Clear All
+            </button>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-bar" role="region" aria-label="Filter transactions">
+          <div class="filter-field filter-search">
+            <label for="filter-search" class="sr-only">Search transactions</label>
+            <input
+              type="search"
+              id="filter-search"
+              placeholder="Search description..."
+            >
+          </div>
+
+          <div class="filter-field">
+            <label for="filter-type" class="sr-only">Filter by type</label>
+            <select id="filter-type">
+              <option value="all">All Types</option>
+              <option value="income">Income Only</option>
+              <option value="expense">Expenses Only</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label for="filter-category" class="sr-only">Filter by category</label>
+            <select id="filter-category">
+              <option value="all">All Categories</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Transaction List -->
+        <ul id="transaction-list" class="transaction-list" aria-live="polite"></ul>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="empty-state">
+          <div class="empty-illustration" aria-hidden="true">📒</div>
+          <h3 id="empty-title">No transactions yet</h3>
+          <p id="empty-message">
+            Start by adding your first income or expense on the left to see your balance and spending breakdown.
+          </p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>PulseBudget &mdash; Built with Semantic HTML5, CSS3 &amp; Vanilla ES6+ JavaScript.</p>
+      <p class="footer-note">Data is saved locally in your browser via <code>localStorage</code>.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
